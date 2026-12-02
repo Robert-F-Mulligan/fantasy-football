@@ -1,6 +1,6 @@
 # Waiver research and Tuesday email
 
-The hosted workflow prepares a dedicated waiver email every Tuesday at 10 a.m. America/New_York and a lineup email every Wednesday at the same time. The Wednesday email also includes the latest waiver section. Explicit manual sends choose report_type; default dispatches are email-free. Separate durable delivery keys preserve existing lineup send history and prevent one report from suppressing the other. No claims, bids or drops are submitted.
+The hosted workflow prepares a dedicated waiver email every Tuesday at 8 p.m. America/New_York and a lineup email every Wednesday at 10 a.m. Eastern. Full waiver rankings belong to the Tuesday evening email. GitHub starts preparation at the scheduled time; processing and runner delays can make inbox arrival later. Explicit manual sends choose report_type; default dispatches are email-free. Separate durable delivery keys preserve existing lineup send history and prevent one report from suppressing the other. No claims, bids or drops are submitted.
 
 Show up to five available candidates for QB/RB/WR/TE/K and each league flex category. FLEX uses the imported eligible positions and does not create a second copy of a player in optimization. Rank offense by projected weekly points using the production model; rank kickers with the existing kicking-only baseline. DEF has an alphabetically ordered, explicitly unranked watchlist, without point estimates or FAAB advice. No validated defense model exists yet.
 
@@ -12,12 +12,12 @@ FAAB is a transparent spending policy, not a calibrated winning-bid estimate. Fo
 
 | Projected one-week lineup gain | Budget range |
 | --- | --- |
-| No gain | 0–1% |
-| Positive but below 2 points | 1–3% |
-| 2 to below 5 points | 3–7% |
-| At least 5 points | 7–15% |
+| No gain | 0â€“1% |
+| Positive but below 2 points | 1â€“3% |
+| 2 to below 5 points | 3â€“7% |
+| At least 5 points | 7â€“15% |
 
-Kickers, injury-designated players and players with fewer than four observations are capped at 1–3%. An eligible modeled kicker covering a rostered kicker with no scheduled game receives a 1–3% coverage guideline; no numerical lineup gain is invented. Unknown budget, insufficient minimum bid, unmodeled defense or unknown roster comparison means no dollar recommendation. Every range is an independent alternative; adding them together may exceed the available budget. These policy boundaries are configurable code, not empirically validated market prices.
+Kickers, injury-designated players and players with fewer than four observations are capped at 1â€“3%. An eligible modeled kicker covering a rostered kicker with no scheduled game receives a 1â€“3% coverage guideline; no numerical lineup gain is invented. Unknown budget, insufficient minimum bid, unmodeled defense or unknown roster comparison means no dollar recommendation. Every range is an independent alternative; adding them together may exceed the available budget. These policy boundaries are configurable code, not empirically validated market prices.
 
 Tuesday can still be too early if Monday game statistics have not arrived. Prior-week completeness checks remain mandatory. A failed preparation does not send stale advice. See [Sleeper API](https://docs.sleeper.com/) for read-only league settings, rosters and player data. Reports and full league snapshots remain in the private archive, never public Actions artifacts.
 

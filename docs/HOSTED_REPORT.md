@@ -11,7 +11,7 @@ The GitHub Actions workflow runs on GitHub's Ubuntu runner. Your PC and desktop 
 5. After the dry run succeeds, pause the desktop automation `bower-rangers-wednesday-start-sit-report` to avoid two independent senders. Then set repository variable `REPORT_EMAIL_ENABLED=true` and manually run with `send_email=true` for the first hosted delivery. Confirm the email arrived and the job reports `sent`. Do not leave both schedules active.
 6. Subsequent Wednesday runs send once per recipient, league, season and week. Update the season and league ID for a future league rather than silently following another league.
 
-Variables and secrets can also be entered under repository Settings â†’ Secrets and variables â†’ Actions. Never put the app password in an issue, PR, workflow YAML or shell command argument. Gmail secrets are available only to the report job; the CI test workflow receives none. The report job only runs on main in the original repository and is never triggered by PR contents.
+Variables and secrets can also be entered under repository Settings Ã¢â€ â€™ Secrets and variables Ã¢â€ â€™ Actions. Never put the app password in an issue, PR, workflow YAML or shell command argument. Gmail secrets are available only to the report job; the CI test workflow receives none. The report job only runs on main in the original repository and is never triggered by PR contents.
 
 ## Delivery semantics and recovery
 
@@ -50,12 +50,12 @@ References: [nflverse player statistics](https://nflreadr.nflverse.com/articles/
 
 A manual or merge-triggered dry run can fail with `Previous week schedule is incomplete; refusing a stale forecast` while the last game of the previous week is still in progress or the provider has not posted its final score. A second guard checks that prior-week player statistics cover every scheduled team. Do not remove either guard or substitute older statistics to make a dry run pass.
 
-The October 26, 2026 post-organization run reached report preparation with the new module paths, then stopped before archive upload or email. A live local reproduction found Week 8 was the target and Week 7 Dallasâ€“Philadelphia was missing final scores. This verifies the readiness safeguard, not a completed hosted report. Retry the email-free workflow after final scores and player statistics have arrived; the Wednesday schedule remains enabled.
+The October 26, 2026 post-organization run reached report preparation with the new module paths, then stopped before archive upload or email. A live local reproduction found Week 8 was the target and Week 7 DallasÃ¢â‚¬â€œPhiladelphia was missing final scores. This verifies the readiness safeguard, not a completed hosted report. Retry the email-free workflow after final scores and player statistics have arrived; the Wednesday schedule remains enabled.
 
 
 ## Tuesday waiver email
 
-The workflow now has two schedules: Tuesday 10 a.m. Eastern for waiver rankings/FAAB and Wednesday 10 a.m. Eastern for start/sit. Manual dispatch selects `report_type` (`waivers` or `lineup`) and defaults to no email. See [waiver scope and spending rules](WAIVERS.md). These schedules become active when the workflow change reaches main. The existing lineup delivery keys are preserved; waiver delivery uses a separate namespace.
+The workflow now has three schedules: Tuesday 8 p.m. Eastern for waiver rankings/FAAB, Tuesday 10 a.m. Eastern for trades, and Wednesday 10 a.m. Eastern for start/sit. Manual dispatch selects `report_type` (`waivers` or `lineup`) and defaults to no email. See [waiver scope and spending rules](WAIVERS.md). These schedules become active when the workflow change reaches main. The existing lineup delivery keys are preserved; waiver delivery uses a separate namespace.
 
 ### Reading nested prediction ranges
 
