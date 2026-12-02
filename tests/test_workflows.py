@@ -22,6 +22,7 @@ def test_separate_tuesday_waivers_and_wednesday_lineups():
     workflow = yaml.load(path.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
     assert {entry["cron"] for entry in workflow["on"]["schedule"]} == {
         "0 10 * * 2",
+        "0 20 * * 2",
         "0 10 * * 3",
     }
     assert all(
@@ -38,5 +39,8 @@ def test_separate_tuesday_waivers_and_wednesday_lineups():
     )
 
     assert workflow["jobs"]["report"]["strategy"]["max-parallel"] == "1"
-    assert '["waivers","trades"]' in workflow["jobs"]["report"]["strategy"]["matrix"]["report_type"]
+    route = workflow["jobs"]["report"]["strategy"]["matrix"]["report_type"]
+    assert "github.event.schedule == '0 20 * * 2' && '[\"waivers\"]'" in route
+    assert "github.event.schedule == '0 10 * * 2' && '[\"trades\"]'" in route
+    assert '["waivers","trades"]' not in route
     assert "trades" in workflow["on"]["workflow_dispatch"]["inputs"]["report_type"]["options"]

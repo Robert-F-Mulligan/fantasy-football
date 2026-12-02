@@ -1,6 +1,6 @@
 # Waiver research and Tuesday email
 
-The hosted workflow prepares a dedicated waiver email every Tuesday at 10 a.m. America/New_York and a lineup email every Wednesday at the same time. The Wednesday email also includes the latest waiver section. Explicit manual sends choose report_type; default dispatches are email-free. Separate durable delivery keys preserve existing lineup send history and prevent one report from suppressing the other. No claims, bids or drops are submitted.
+The hosted workflow prepares a dedicated waiver email every Tuesday at 8 p.m. America/New_York and a lineup email every Wednesday at 10 a.m. Eastern. Full waiver rankings belong to the Tuesday evening email. GitHub starts preparation at the scheduled time; processing and runner delays can make inbox arrival later. Explicit manual sends choose report_type; default dispatches are email-free. Separate durable delivery keys preserve existing lineup send history and prevent one report from suppressing the other. No claims, bids or drops are submitted.
 
 Show up to five available candidates for QB/RB/WR/TE/K and each league flex category. FLEX uses the imported eligible positions and does not create a second copy of a player in optimization. Rank offense by projected weekly points using the production model; rank kickers with the existing kicking-only baseline. DEF has an alphabetically ordered, explicitly unranked watchlist, without point estimates or FAAB advice. No validated defense model exists yet.
 
