@@ -12,12 +12,12 @@ FAAB is a transparent spending policy, not a calibrated winning-bid estimate. Fo
 
 | Projected one-week lineup gain | Budget range |
 | --- | --- |
-| No gain | 0â€“1% |
-| Positive but below 2 points | 1â€“3% |
-| 2 to below 5 points | 3â€“7% |
-| At least 5 points | 7â€“15% |
+| No gain | 0–1% |
+| Positive but below 2 points | 1–3% |
+| 2 to below 5 points | 3–7% |
+| At least 5 points | 7–15% |
 
-Kickers, injury-designated players and players with fewer than four observations are capped at 1â€“3%. An eligible modeled kicker covering a rostered kicker with no scheduled game receives a 1â€“3% coverage guideline; no numerical lineup gain is invented. Unknown budget, insufficient minimum bid, unmodeled defense or unknown roster comparison means no dollar recommendation. Every range is an independent alternative; adding them together may exceed the available budget. These policy boundaries are configurable code, not empirically validated market prices.
+Kickers, injury-designated players and players with fewer than four observations are capped at 1–3%. An eligible modeled kicker covering a rostered kicker with no scheduled game receives a 1–3% coverage guideline; no numerical lineup gain is invented. Unknown budget, insufficient minimum bid, unmodeled defense or unknown roster comparison means no dollar recommendation. Every range is an independent alternative; adding them together may exceed the available budget. These policy boundaries are configurable code, not empirically validated market prices.
 
 Tuesday can still be too early if Monday game statistics have not arrived. Prior-week completeness checks remain mandatory. A failed preparation does not send stale advice. See [Sleeper API](https://docs.sleeper.com/) for read-only league settings, rosters and player data. Reports and full league snapshots remain in the private archive, never public Actions artifacts.
 
