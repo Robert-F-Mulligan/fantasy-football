@@ -338,3 +338,59 @@ def test_hosted_records_alert_variant_only_for_blocked_lineup(
         assert "Availability Alert" in (out / "report.txt").read_text(encoding="utf-8")
     else:
         assert renderer.call_args.kwargs == {"allow_blocked": True}
+
+
+@pytest.mark.parametrize("instant,allowed", [
+    ("2026-12-08T18:17:00+00:00", True),  # Tuesday 1:17 EST
+    ("2026-07-07T17:17:00+00:00", True),  # Tuesday 1:17 EDT
+    ("2026-12-08T20:17:00+00:00", True),
+    ("2026-12-08T22:17:00+00:00", True),
+    ("2026-12-08T17:59:59+00:00", False),
+    ("2026-12-09T00:00:00+00:00", False),  # Tuesday 7 p.m. EST cutoff
+    ("2026-12-09T12:27:00+00:00", False),  # Actual late Wednesday run
+])
+def test_scheduled_waiver_window_handles_dst_and_late_runs(instant, allowed):
+    from datetime import datetime
+    from fantasyfootball.reports.hosted import enforce_waiver_delivery_window
+    if allowed:
+        enforce_waiver_delivery_window("waivers", "schedule", datetime.fromisoformat(instant))
+    else:
+        with pytest.raises(ValueError, match="email withheld"):
+            enforce_waiver_delivery_window("waivers", "schedule", datetime.fromisoformat(instant))
+
+
+def test_manual_and_other_report_delivery_windows_are_unchanged():
+    from datetime import datetime, timezone
+    from fantasyfootball.reports.hosted import enforce_waiver_delivery_window
+    now = datetime(2026, 12, 9, 12, tzinfo=timezone.utc)
+    enforce_waiver_delivery_window("waivers", "workflow_dispatch", now)
+    enforce_waiver_delivery_window("lineup", "schedule", now)
+    enforce_waiver_delivery_window("trades", "schedule", now)
+
+
+def test_late_waiver_send_does_not_reserve_or_contact_smtp(tmp_path, monkeypatch):
+    from datetime import datetime, timezone
+    import fantasyfootball.reports.hosted as hosted
+    import json
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return cls(2026, 12, 9, 12, 30, tzinfo=timezone.utc)
+    monkeypatch.setattr(hosted, "datetime", Clock)
+    monkeypatch.setenv("GITHUB_EVENT_NAME", "schedule")
+    ledger = Mock()
+    smtp = Mock()
+    monkeypatch.setattr(hosted, "GitHubDeliveryLedger", ledger)
+    monkeypatch.setattr(hosted, "GmailSMTP", smtp)
+    (tmp_path / "delivery.json").write_text(
+        json.dumps({
+            "status": "ready",
+            "report_type": "waivers",
+            "generated_at": "2026-12-09T12:29:00+00:00",
+        }),
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="email withheld"):
+        hosted.send(tmp_path)
+    ledger.assert_not_called()
+    smtp.assert_not_called()

@@ -55,7 +55,7 @@ The October 26, 2026 post-organization run reached report preparation with the n
 
 ## Tuesday waiver email
 
-The workflow now has three schedules: Tuesday 8 p.m. Eastern for waiver rankings/FAAB, Tuesday 10 a.m. Eastern for trades, and Wednesday 10 a.m. Eastern for start/sit. Manual dispatch selects `report_type` (`waivers` or `lineup`) and defaults to no email. See [waiver scope and spending rules](WAIVERS.md). These schedules become active when the workflow change reaches main. The existing lineup delivery keys are preserved; waiver delivery uses a separate namespace.
+The workflow now has three schedules: Tuesday 1:17 p.m. Eastern for waiver rankings/FAAB, Tuesday 10 a.m. Eastern for trades, and Wednesday 10 a.m. Eastern for start/sit. Manual dispatch selects `report_type` (`waivers` or `lineup`) and defaults to no email. See [waiver scope and spending rules](WAIVERS.md). These schedules become active when the workflow change reaches main. The existing lineup delivery keys are preserved; waiver delivery uses a separate namespace.
 
 ### Reading nested prediction ranges
 
