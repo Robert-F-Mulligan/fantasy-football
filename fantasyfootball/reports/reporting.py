@@ -445,6 +445,16 @@ class GitHubDeliveryLedger:
         return response.json()["content"]["sha"]
 
 
+def delivery_key(recipient, league_id, season, week, report_type="lineup"):
+    if report_type not in {"lineup", "waivers", "trades", "waiver_delivery_alert"}:
+        raise ValueError("Unknown report type")
+    identity = f"{recipient.lower()}:{league_id}:{season}:{week}"
+    # Preserve the original lineup key, so existing deliveries stay deduplicated.
+    if report_type != "lineup":
+        identity += ":" + report_type
+    return sha256(identity.encode()).hexdigest()
+
+
 def deliver_once(
     ledger,
     mailer,
@@ -458,13 +468,7 @@ def deliver_once(
     *,
     report_type="lineup",
 ):
-    if report_type not in {"lineup", "waivers", "trades"}:
-        raise ValueError("Unknown report type")
-    identity = f"{recipient.lower()}:{league_id}:{season}:{week}"
-    # Preserve the original lineup key, so existing deliveries stay deduplicated.
-    if report_type != "lineup":
-        identity += ":" + report_type
-    key = sha256(identity.encode()).hexdigest()
+    key = delivery_key(recipient, league_id, season, week, report_type)
     ledger.ensure_branch()
     existing, _ = ledger.get(key)
     if existing:

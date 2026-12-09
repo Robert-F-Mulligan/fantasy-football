@@ -4,7 +4,7 @@ import pytest
 import yaml
 
 
-@pytest.mark.parametrize("filename", ["tests.yml", "weekly-report.yml"])
+@pytest.mark.parametrize("filename", ["tests.yml", "weekly-report.yml", "waiver-delivery-monitor.yml"])
 def test_workflows_parse_and_run_steps_are_strings(filename):
     path = Path(__file__).resolve().parents[1] / ".github/workflows" / filename
     workflow = yaml.load(path.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
@@ -44,3 +44,13 @@ def test_separate_tuesday_waivers_and_wednesday_lineups():
     assert "github.event.schedule == '0 10 * * 2' && '[\"trades\"]'" in route
     assert '["waivers","trades"]' not in route
     assert "trades" in workflow["on"]["workflow_dispatch"]["inputs"]["report_type"]["options"]
+
+
+def test_monitor_is_separate_and_manual_runs_cannot_send():
+    path = Path(__file__).resolve().parents[1] / ".github/workflows/waiver-delivery-monitor.yml"
+    workflow = yaml.load(path.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
+    assert workflow["on"]["schedule"] == [{"cron": "17,47 18 * * 2", "timezone": "America/New_York"}]
+    assert workflow["concurrency"]["group"] == "waiver-delivery-monitor"
+    command = workflow["jobs"]["monitor"]["steps"][-1]["run"]
+    assert 'if [ "$EVENT_NAME" = "schedule" ]' in command
+    assert command.count("--send") == 1

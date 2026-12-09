@@ -48,3 +48,20 @@ Waiver preparation is scheduled at 1:17 p.m. America/New_York on Tuesdays, with 
 Immediately before creating a delivery reservation, scheduled waiver sends require Tuesday between 1 p.m. and 7 p.m. Eastern. A delayed Wednesday run fails visibly without emailing or reserving delivery. Explicit manual sends remain available. This guard prevents late advice; it cannot guarantee that GitHub will start a job within the window. Processing and runner delays mean the scheduled time is not an exact inbox-arrival promise.
 
 The December 9 incident confirmed a waiver job starting at 7:27 a.m. Eastern and reaching the send step around 7:30 a.m., despite the prior Tuesday evening configuration. Earlier starts, off-hour scheduling, retries, and the final send-window guard address separate failure modes; a clock change alone is insufficient.
+
+
+## Delivery monitoring
+
+A separate workflow checks the durable waiver delivery record Tuesday at 6:17 p.m. Eastern, with a second check at 6:47. A `sent` record means SMTP accepted the message, not proof of inbox placement. Missing or unresolved delivery triggers one deduplicated alert asking the recipient to check Sleeper and review delivery. Pending SMTP attempts are never automatically resent. Alert delivery has its own weekly reservation and cannot suppress the actual waiver report.
+
+Manual monitor dispatch is read-only and sends nothing. Scheduled alerts are blocked outside Tuesday 6-7 p.m. Eastern. The monitor has separate concurrency from report generation, but still runs on GitHub: a platform-wide scheduling delay can delay both. API/credential failures fail visibly rather than being mislabeled as missing email. No roster or recipient details are printed in public logs.
+
+## Conditional multi-week add/drop outlook
+
+Existing eligible RB/WR/TE add/drop pairs now receive a next-three-regular-season-week projection, ending at Week 17, matching the existing trade valuation horizon. The same production point model and distinct-player roster optimizer include FLEX, byes, bench depth and the lost production of the drop. Each future week optimizes the retained roster; no additional free-agent acquisitions are assumed. Comparisons with complete evidence are ordered by this week's locked-slot-aware change plus the future change. This is a conditional four-week outlook, not a validated expected-availability model or new FAAB formula.
+
+Future values assume eligible players remain available. Current Out/IR and unknown return dates withhold future totals rather than extrapolating a zero for every future week. Missing identities, weak forecasts and missing schedule weeks also withhold totals. Questionable players remain conditional on playing. Reserve/taxi players stay excluded; no recovery or activation date is invented. Empty future slots contribute no points. Current-week protections and exact kickoff locks remain unchanged.
+
+The search still starts from the existing top-five-per-category weekly candidates. It does not yet find every stash or current-bye pickup. Weekly rankings and FAAB guidelines retain their existing interpretation; the new comparison table adds future lineup value rather than claiming a newly validated forecasting edge.
+
+Unchanged, disconnected slot groups cancel out of the add/drop difference. An unavailable QB does not block an RB/WR/TE-only comparison when QB cannot occupy FLEX. Superflex eligibility connects those groups, so uncertain QB value remains relevant and withholds the total.
