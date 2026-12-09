@@ -118,6 +118,8 @@ def render_waivers(plan_dir):
         ].head(10)
         guidance = (
             "RB/WR/TE and FLEX scenarios; net change includes the dropped player."
+            " Ordered by this week plus the next three weeks when modeled."
+            " Future values assume availability; unknown return dates or weak forecasts are withheld."
         )
         html.append(
             "<h2>Add/drop what-if comparisons</h2><p>" + escape(guidance) + "</p>"
@@ -131,7 +133,7 @@ def render_waivers(plan_dir):
             plain.append(reason)
         else:
             html.append(
-                '<table border="1" cellpadding="6" cellspacing="0"><tr><th>Add</th><th>Drop scenario</th><th>Net weekly lineup change</th><th>Next 3 weeks: slots covered before -&gt; after</th></tr>'
+                '<table border="1" cellpadding="6" cellspacing="0"><tr><th>Add</th><th>Drop scenario</th><th>This week change</th><th>Next 3 weeks change (if available)</th><th>Next 3 weeks: slots covered before -&gt; after</th></tr>'
             )
             for row in comparisons.to_dict("records"):
                 values = [
@@ -148,6 +150,12 @@ def render_waivers(plan_dir):
                     + team_label(row.get("drop_team"))
                     + ")",
                     f"{row['net_gain']:+.1f}",
+                    (
+                        f"{row['future_gain']:+.1f} (weeks {row['future_weeks']})"
+                        if row.get("future_value_status") == "conditional" and pd.notna(row.get("future_gain"))
+                        else "No later weeks" if row.get("future_value_status") == "no_later_weeks"
+                        else "Unknown"
+                    ),
                     str(row.get("future_coverage", "Not recorded")),
                 ]
                 html.append(

@@ -1,0 +1,42 @@
+name: Waiver delivery monitor
+on:
+  schedule:
+    - cron: '17,47 18 * * 2'
+      timezone: America/New_York
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: waiver-delivery-monitor
+  cancel-in-progress: false
+jobs:
+  monitor:
+    if: github.repository == 'Robert-F-Mulligan/fantasy-football' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write # Deduplicated alert reservation only; manual runs are read-only.
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e '.[model,scraping]'
+      - name: Check SMTP acceptance and alert if unconfirmed
+        env:
+          FF_LEAGUE_ID: ${{ vars.FF_LEAGUE_ID }}
+          FF_SEASON: ${{ vars.FF_SEASON }}
+          REPORT_EMAIL_ENABLED: ${{ vars.REPORT_EMAIL_ENABLED }}
+          REPORT_EMAIL_TO: ${{ secrets.REPORT_EMAIL_TO }}
+          GMAIL_USERNAME: ${{ secrets.GMAIL_USERNAME }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT_NAME" = "schedule" ]; then
+            python -m fantasyfootball.reports.delivery_monitor --send
+          else
+            python -m fantasyfootball.reports.delivery_monitor
+          fi

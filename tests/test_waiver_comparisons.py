@@ -173,3 +173,18 @@ def test_comparison_teams_use_current_availability():
     rows = AddDropEvaluator().evaluate(roster, points, available, candidate, slots)
     assert rows.add_team.eq("BUF").all()
     assert rows.drop_team.eq("NE").all()
+
+
+def test_email_shows_future_value_and_unknown_in_both_formats(tmp_path):
+    pd.DataFrame(columns=["category"]).to_csv(tmp_path / "waivers.csv", index=False)
+    (tmp_path / "waiver-report.json").write_text(json.dumps({"categories": []}), encoding="utf-8")
+    result = AddDropEvaluator().evaluate(*fixture())
+    result["future_gain"] = [4.5, float("nan")]
+    result["future_weeks"] = "15, 16, 17"
+    result["future_value_status"] = ["conditional", "unknown"]
+    result.to_csv(tmp_path / "waiver-add-drop.csv", index=False)
+    html, plain = render_waivers(tmp_path)
+    for output in (html, plain):
+        assert "+4.5 (weeks 15, 16, 17)" in output
+        assert "Unknown" in output
+        assert "assume availability" in output
