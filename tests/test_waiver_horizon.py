@@ -80,3 +80,19 @@ def test_duplicate_identity_rejected():
     args[2] = pd.concat([args[2], args[2]])
     with pytest.raises(ValueError, match="unique"):
         evaluate(args)
+
+
+@pytest.mark.parametrize("superflex", [False, True])
+def test_unknown_qb_cancels_only_when_slots_are_independent(superflex):
+    args = list(inputs())
+    qb = args[1].iloc[[0]].assign(player_id="qb", sleeper_id="qb", pos="QB")
+    args[1] = pd.concat([args[1], qb], ignore_index=True)
+    args[3]["qb"] = dict(team="NE", status="Active", injury_status="Out")
+    args[6]["QB1"] = ["QB"]
+    if superflex:
+        args[6]["FLEX1"] = ["QB", "RB", "WR", "TE"]
+    result = evaluate(args)
+    if superflex:
+        assert result.future_gain.isna().all()
+    else:
+        assert result.set_index("drop_player_id").loc["wr", "future_gain"] == -9

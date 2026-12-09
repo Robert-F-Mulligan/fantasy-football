@@ -33,6 +33,23 @@ class WaiverHorizonEvaluator:
         players = pd.concat([own, added], ignore_index=True)
         if players.player_id.isna().any() or players.player_id.duplicated().any():
             raise ValueError("Future valuation requires unique canonical IDs")
+        # Unchanged, disconnected slot groups cancel from the difference. An
+        # unknown backup QB must not invalidate an RB/FLEX comparison, but a
+        # superflex slot connects QB back into the affected group.
+        changed_ids = set(pairs.add_player_id) | set(pairs.drop_player_id)
+        affected = set(players.loc[players.player_id.isin(changed_ids), "pos"])
+        while True:
+            expanded = affected | {
+                pos for accepted in slots.values() if affected.intersection(accepted)
+                for pos in accepted
+            }
+            if expanded == affected:
+                break
+            affected = expanded
+        slots = {slot: accepted for slot, accepted in slots.items()
+                 if affected.intersection(accepted)}
+        own = own.loc[own.pos.isin(affected)]
+        players = players.loc[players.pos.isin(affected)].copy()
         # Future lineup placement is free; this week's locks remain in net_gain.
         players["starter_slot"] = ""
         planner = WeeklyLineupPlanner()

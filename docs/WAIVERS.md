@@ -63,3 +63,5 @@ Existing eligible RB/WR/TE add/drop pairs now receive a next-three-regular-seaso
 Future values assume eligible players remain available. Current Out/IR and unknown return dates withhold future totals rather than extrapolating a zero for every future week. Missing identities, weak forecasts and missing schedule weeks also withhold totals. Questionable players remain conditional on playing. Reserve/taxi players stay excluded; no recovery or activation date is invented. Empty future slots contribute no points. Current-week protections and exact kickoff locks remain unchanged.
 
 The search still starts from the existing top-five-per-category weekly candidates. It does not yet find every stash or current-bye pickup. Weekly rankings and FAAB guidelines retain their existing interpretation; the new comparison table adds future lineup value rather than claiming a newly validated forecasting edge.
+
+Unchanged, disconnected slot groups cancel out of the add/drop difference. An unavailable QB does not block an RB/WR/TE-only comparison when QB cannot occupy FLEX. Superflex eligibility connects those groups, so uncertain QB value remains relevant and withholds the total.
