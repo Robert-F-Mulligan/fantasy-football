@@ -8,6 +8,7 @@ import os
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from types import SimpleNamespace
+from zoneinfo import ZoneInfo
 
 import pandas as pd
 
@@ -227,6 +228,24 @@ def prepare(
     return "ready"
 
 
+def enforce_waiver_delivery_window(report_type, event_name, now):
+    """Scheduled waiver advice must arrive before overnight claims, never next morning.
+
+    Explicit manual sends retain their existing behavior. Retries share the normal
+    recipient/league/week delivery key, so only the first successful run sends.
+    """
+    if report_type != "waivers" or event_name != "schedule":
+        return
+    if now.tzinfo is None:
+        raise ValueError("Delivery window requires a timezone-aware clock")
+    local = now.astimezone(ZoneInfo("America/New_York"))
+    if local.weekday() != 1 or not 13 <= local.hour < 19:
+        raise ValueError(
+            "Scheduled waiver delivery missed the Tuesday 1-7 p.m. Eastern window; "
+            "email withheld before reserving delivery. Review scheduler delay."
+        )
+
+
 def send(destination):
     destination = Path(destination)
     metadata = json.loads((destination / "delivery.json").read_text())
@@ -234,7 +253,11 @@ def send(destination):
         return metadata["status"]
     if metadata["status"] != "ready":
         raise ValueError("Report is not ready")
-    age = datetime.now(timezone.utc) - datetime.fromisoformat(metadata["generated_at"])
+    now = datetime.now(timezone.utc)
+    enforce_waiver_delivery_window(
+        metadata.get("report_type", "lineup"), os.environ.get("GITHUB_EVENT_NAME"), now
+    )
+    age = now - datetime.fromisoformat(metadata["generated_at"])
     if not 0 <= age.total_seconds() <= 86400:
         raise ValueError("Report is stale or timestamp is in the future")
     if metadata.get("report_type") == "trades":

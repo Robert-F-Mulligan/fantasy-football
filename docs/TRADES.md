@@ -44,7 +44,7 @@ Pick-only and player-for-pick proposals validate ownership. They report current-
 
 The email explains that Sleeper trading closes at the **end** of the final game in the selected deadline week, and trades accepted before it can finish review afterward. Since the final whistle has no fixed timestamp, email preparation and sending conservatively stop at that game's **kickoff**. This is an email cutoff, not the league's deadline. Live rules and schedule are checked independently before preparation and before SMTP. Unknown deadline data fails closed; suppressed runs skip SMTP, reservations, and empty archives. Waiver and lineup reports are unaffected.
 
-Tuesday trade preparation starts at 10 a.m. Eastern; waiver preparation starts separately at 8 p.m. Eastern. They use separate delivery keys. Merge-triggered preparations do not send. Rosters, projections, replacement candidates, participation evidence, pick inventory, and report JSON are archived only in the existing private repository. No personal artifacts are uploaded publicly.
+Tuesday trade preparation starts at 10 a.m. Eastern; waiver preparation starts separately at 1:17 p.m. Eastern. They use separate delivery keys. Merge-triggered preparations do not send. Rosters, projections, replacement candidates, participation evidence, pick inventory, and report JSON are archived only in the existing private repository. No personal artifacts are uploaded publicly.
 
 ## Validation and limits
 
