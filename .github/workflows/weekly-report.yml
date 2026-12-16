@@ -10,8 +10,8 @@ on:
   schedule:
     - cron: '0 10 * * 2'
       timezone: America/New_York
-    - cron: '17 13,15,17 * * 2'
-      timezone: America/New_York
+    # UTC Tuesday starts Monday evening Eastern. Delayed runs can still land inside the window.
+    - cron: '17 * * * 2'
     - cron: '0 10 * * 3'
       timezone: America/New_York
   workflow_dispatch:
@@ -27,17 +27,37 @@ on:
         default: false
 permissions:
   contents: read
-concurrency:
-  group: wednesday-fantasy-report
-  cancel-in-progress: false
 jobs:
+  window:
+    runs-on: ubuntu-24.04
+    permissions: {}
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - id: check
+        env:
+          WAIVER_TICK: ${{ github.event.schedule == '17 * * * 2' }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+          now = datetime.now(ZoneInfo("America/New_York"))
+          ready = os.environ["WAIVER_TICK"] != "true" or (now.weekday() == 1 and 13 <= now.hour < 19)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              print(f"ready={str(ready).lower()}", file=output)
+          PY
   report:
-    if: github.repository == 'Robert-F-Mulligan/fantasy-football' && github.ref == 'refs/heads/main'
+    needs: window
+    concurrency:
+      group: weekly-report-${{ matrix.report_type }}
+      cancel-in-progress: false
+    if: needs.window.outputs.ready == 'true' && github.repository == 'Robert-F-Mulligan/fantasy-football' && github.ref == 'refs/heads/main'
     strategy:
       fail-fast: false
       max-parallel: 1
       matrix:
-        report_type: ${{ fromJSON(github.event_name == 'push' && '["lineup","trades"]' || github.event.schedule == '17 13,15,17 * * 2' && '["waivers"]' || github.event.schedule == '0 10 * * 2' && '["trades"]' || inputs.report_type == 'trades' && '["trades"]' || inputs.report_type == 'waivers' && '["waivers"]' || '["lineup"]') }}
+        report_type: ${{ fromJSON(github.event_name == 'push' && '["lineup","trades"]' || github.event.schedule == '17 * * * 2' && '["waivers"]' || github.event.schedule == '0 10 * * 2' && '["trades"]' || inputs.report_type == 'trades' && '["trades"]' || inputs.report_type == 'waivers' && '["waivers"]' || '["lineup"]') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     permissions:
@@ -83,17 +103,25 @@ jobs:
           if missing:
               raise SystemExit('Configure missing GitHub variables/secrets: ' + ', '.join(missing))
           PY
+      - name: Check for an existing waiver delivery
+        id: delivery
+        if: github.event_name == 'schedule' && matrix.report_type == 'waivers'
+        env:
+          REPORT_EMAIL_TO: ${{ secrets.REPORT_EMAIL_TO }}
+          GH_TOKEN: ${{ github.token }}
+        run: python -m fantasyfootball.reports.delivery_monitor --preflight
       - name: Refresh data and prepare report
+        if: steps.delivery.outputs.skip != 'true'
         run: python -m fantasyfootball.reports.hosted prepare --output work/hosted-report --report-type "$REPORT_TYPE"
       - name: Preserve private pregame evidence
-        if: vars.FF_ARCHIVE_REPOSITORY != ''
+        if: steps.delivery.outputs.skip != 'true' && vars.FF_ARCHIVE_REPOSITORY != ''
         env:
           FF_ARCHIVE_REPOSITORY: ${{ vars.FF_ARCHIVE_REPOSITORY }}
           FF_ARCHIVE_SSH_KEY: ${{ secrets.FF_ARCHIVE_SSH_KEY }}
           GITHUB_TOKEN: ${{ github.token }} # Public SSH metadata only; privacy probes stay anonymous.
         run: python -m fantasyfootball.archives.private_archive --report work/hosted-report
       - name: Send once per league week
-        if: github.event_name == 'schedule' || inputs.send_email
+        if: steps.delivery.outputs.skip != 'true' && (github.event_name == 'schedule' || inputs.send_email)
         env:
           REPORT_EMAIL_TO: ${{ secrets.REPORT_EMAIL_TO }}
           GMAIL_USERNAME: ${{ secrets.GMAIL_USERNAME }}

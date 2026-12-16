@@ -127,7 +127,7 @@ def write_waivers(
         "remaining_faab": policy.remaining,
         "original_budget": policy.total,
         "as_of": args.as_of,
-        "limits": "Unrostered is not a guarantee of claim eligibility. Check pending claims, drop locks and waiver deadlines in Sleeper. FAAB ranges are independent alternatives, not a combined spending plan. One-week research; no rest-of-season valuation or bidding-market model. Defense is unranked.",
+        "limits": "Unrostered is not a guarantee of claim eligibility. Check pending claims, drop locks and waiver deadlines in Sleeper. FAAB ranges are independent alternatives, not a combined spending plan. Weekly rankings with conditional future add/drop comparisons; no bidding-market model. Defense is unranked.",
     }
     planner = WeeklyLineupPlanner()
     schedule = pd.read_csv(args.schedule)
@@ -318,9 +318,9 @@ def write_waivers(
     from fantasyfootball.waivers.comparisons import AddDropEvaluator
 
     comparison_note = (
-        "Independent one-week what-if pairs, not drop recommendations. Protects assigned starters, "
+        "Independent add/drop what-if pairs, not transaction instructions. Protects assigned starters, "
         "reserve/taxi players and kickoff locks. Net gain is versus your optimized current offense. "
-        "Future coverage counts scheduled players only, assuming healthy active-roster players; reserve/taxi excluded. Counts are not forecasts. No game may mean a bye or schedule gap. Does not value future points or keeper value; check positional roster limits, "
+        "Future coverage counts scheduled players only, assuming healthy active-roster players; reserve/taxi excluded. Counts are not forecasts. No game may mean a bye or schedule gap. Conditional future points are evaluated separately; no keeper value. Check positional roster limits, "
         "undroppable lists, pending claims and drop eligibility in Sleeper. FAAB above remains an add-only guideline."
     )
     metadata["add_drop_note"] = comparison_note
@@ -361,6 +361,22 @@ def write_waivers(
         )
         for row in comparison.itertuples()
     ]
+    from fantasyfootball.waivers.horizon import WaiverHorizonEvaluator
+
+    try:
+        comparison = WaiverHorizonEvaluator().evaluate(
+            comparison, availability, context, details, schedule, model, slots,
+            season=args.season, week=args.week, as_of=args.as_of,
+        )
+        metadata["future_value_status"] = "evaluated"
+    except ValueError:
+        # Missing future schedule/identity evidence must not suppress weekly advice.
+        metadata["future_value_status"] = "unavailable"
+    metadata["future_value_note"] = (
+        "Next three regular-season weeks: conditional lineup-point change after the drop, "
+        "assuming eligible players remain available. Unknown return dates or weak forecasts "
+        "withhold future totals. No keeper value or additional waiver pickups assumed."
+    )
     comparison.to_csv(args.output / "waiver-add-drop.csv", index=False)
 
     metadata["categories"] = list(categories)

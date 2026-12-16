@@ -1,6 +1,6 @@
 # Waiver research and Tuesday email
 
-The hosted workflow prepares a dedicated waiver email every Tuesday at 1:17 p.m. America/New_York and a lineup email every Wednesday at 10 a.m. Eastern. Full waiver rankings belong to the Tuesday afternoon email. GitHub queues preparation on the schedule; scheduler, runner, and processing delays can make inbox arrival later. Explicit manual sends choose report_type; default dispatches are email-free. Separate durable delivery keys preserve existing lineup send history and prevent one report from suppressing the other. No claims, bids or drops are submitted.
+The hosted workflow prepares a dedicated waiver email on Tuesday afternoons Eastern and a lineup email every Wednesday at 10 a.m. Eastern. Full waiver rankings belong to the Tuesday afternoon email. GitHub queues preparation on the schedule; scheduler, runner, and processing delays can make inbox arrival later. Explicit manual sends choose report_type; default dispatches are email-free. Separate durable delivery keys preserve existing lineup send history and prevent one report from suppressing the other. No claims, bids or drops are submitted.
 
 Show up to five available candidates for QB/RB/WR/TE/K and each league flex category. FLEX uses the imported eligible positions and does not create a second copy of a player in optimization. Rank offense by projected weekly points using the production model; rank kickers with the existing kicking-only baseline. DEF has an alphabetically ordered, explicitly unranked watchlist, without point estimates or FAAB advice. No validated defense model exists yet.
 
@@ -43,8 +43,25 @@ A QB listed below first receives a warning that historical production may overst
 
 ## Tuesday afternoon delivery window
 
-Waiver preparation is scheduled at 1:17 p.m. America/New_York on Tuesdays, with retry opportunities at 3:17 and 5:17 p.m. Existing durable per-recipient/league/week/report reservations prevent duplicate emails. A retry can recover a preparation failure; an ambiguous SMTP attempt remains reserved and requires review rather than risking a duplicate.
+Hourly UTC Tuesday triggers begin Monday evening Eastern. Only runners starting Tuesday from 1 p.m. until 7 p.m. Eastern can prepare scheduled waivers. The first on-time afternoon trigger is 1:17 p.m. An earlier delayed trigger can also deliver during the window. A read-only preflight skips accepted deliveries and stops on unresolved attempts. Existing durable per-recipient/league/week/report reservations prevent duplicate emails. A retry can recover a preparation failure; an ambiguous SMTP attempt remains reserved and requires review rather than risking a duplicate.
 
 Immediately before creating a delivery reservation, scheduled waiver sends require Tuesday between 1 p.m. and 7 p.m. Eastern. A delayed Wednesday run fails visibly without emailing or reserving delivery. Explicit manual sends remain available. This guard prevents late advice; it cannot guarantee that GitHub will start a job within the window. Processing and runner delays mean the scheduled time is not an exact inbox-arrival promise.
 
 The December 9 incident confirmed a waiver job starting at 7:27 a.m. Eastern and reaching the send step around 7:30 a.m., despite the prior Tuesday evening configuration. Earlier starts, off-hour scheduling, retries, and the final send-window guard address separate failure modes; a clock change alone is insufficient.
+
+
+## Delivery monitoring
+
+A separate workflow checks the durable waiver delivery record when its runners start Tuesday between 6 and 10 p.m. Eastern. A `sent` record means SMTP accepted the message, not proof of inbox placement. Missing or unresolved delivery triggers one deduplicated alert asking the recipient to check Sleeper and review delivery. Pending SMTP attempts are never automatically resent. Alert delivery has its own weekly reservation and cannot suppress the actual waiver report.
+
+Manual monitor dispatch is read-only and sends nothing. Scheduled alerts are blocked outside Tuesday 6-10 p.m. Eastern. The monitor has separate concurrency from report generation, but still runs on GitHub: a platform-wide scheduling delay can delay both. API/credential failures fail visibly rather than being mislabeled as missing email. No roster or recipient details are printed in public logs.
+
+## Conditional multi-week add/drop outlook
+
+Existing eligible RB/WR/TE add/drop pairs now receive a next-three-regular-season-week projection, ending at Week 17, matching the existing trade valuation horizon. The same production point model and distinct-player roster optimizer include FLEX, byes, bench depth and the lost production of the drop. Each future week optimizes the retained roster; no additional free-agent acquisitions are assumed. Comparisons with complete evidence are ordered by this week's locked-slot-aware change plus the future change. This is a conditional four-week outlook, not a validated expected-availability model or new FAAB formula.
+
+Future values assume eligible players remain available. Current Out/IR and unknown return dates withhold future totals rather than extrapolating a zero for every future week. Missing identities, weak forecasts and missing schedule weeks also withhold totals. Questionable players remain conditional on playing. Reserve/taxi players stay excluded; no recovery or activation date is invented. Empty future slots contribute no points. Current-week protections and exact kickoff locks remain unchanged.
+
+The search still starts from the existing top-five-per-category weekly candidates. It does not yet find every stash or current-bye pickup. Weekly rankings and FAAB guidelines retain their existing interpretation; the new comparison table adds future lineup value rather than claiming a newly validated forecasting edge.
+
+Unchanged, disconnected slot groups cancel out of the add/drop difference. An unavailable QB does not block an RB/WR/TE-only comparison when QB cannot occupy FLEX. Superflex eligibility connects those groups, so uncertain QB value remains relevant and withholds the total.
