@@ -29,8 +29,8 @@ def monitor(ledger, mailer, recipient, league_id, season, schedule, now, *, send
         raise ValueError("Monitor requires a timezone-aware clock")
     local = now.astimezone(ZoneInfo("America/New_York"))
     # Never turn a delayed monitor into another Wednesday morning email.
-    if send and (local.weekday() != 1 or not 18 <= local.hour < 19):
-        raise ValueError("Delivery alert outside Tuesday 6-7 p.m. Eastern window")
+    if send and (local.weekday() != 1 or not 18 <= local.hour < 22):
+        raise ValueError("Delivery alert outside Tuesday 6-10 p.m. Eastern window")
     week = target_week(schedule, season, now)
     if week is None:
         return "offseason"
@@ -56,7 +56,9 @@ def monitor(ledger, mailer, recipient, league_id, season, schedule, now, *, send
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--send", action="store_true", help="Send a deduplicated alert if missing")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--preflight", action="store_true", help="Skip already accepted waiver runs")
+    mode.add_argument("--send", action="store_true", help="Send a deduplicated alert if missing")
     args = parser.parse_args()
     if args.send and os.environ.get("REPORT_EMAIL_ENABLED") != "true":
         raise ValueError("Email delivery is not enabled")
@@ -70,6 +72,11 @@ def main():
         int(os.environ["FF_SEASON"]), schedule, datetime.now(timezone.utc), send=args.send,
     )
     print("Waiver delivery monitor:", result)
+    if args.preflight:
+        if result == "uncertain":
+            raise RuntimeError("Unresolved waiver delivery. Check Gmail Sent before retrying.")
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+            print("skip=" + str(result in {"accepted", "offseason"}).lower(), file=output)
 
 
 if __name__ == "__main__":

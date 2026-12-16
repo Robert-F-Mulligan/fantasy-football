@@ -83,3 +83,25 @@ def test_summer_window_uses_eastern_dst():
     assert check(ledger, mailer, now=datetime(2026, 7, 7, 22, 17, tzinfo=timezone.utc)) == "offseason"
     ledger.get.assert_not_called()
     mailer.send.assert_not_called()
+
+
+@pytest.mark.parametrize("status,skip", [
+    ("accepted", "true"), ("offseason", "true"), ("missing", "false"), ("uncertain", None),
+])
+def test_scheduled_preflight(status, skip, monkeypatch, tmp_path):
+    from fantasyfootball.reports import delivery_monitor as module
+    monkeypatch.setattr("sys.argv", ["monitor", "--preflight"])
+    output = tmp_path / "result"
+    monkeypatch.setenv("GITHUB_OUTPUT", str(output))
+    for key in ["GITHUB_REPOSITORY", "GH_TOKEN", "REPORT_EMAIL_TO", "FF_LEAGUE_ID", "FF_SEASON"]:
+        monkeypatch.setenv(key, "2026")
+    monkeypatch.setattr(module.requests, "get", Mock(return_value=Mock(text="week\n15")))
+    monkeypatch.setattr(module, "monitor", Mock(return_value=status))
+    if skip is None:
+        with pytest.raises(RuntimeError, match="Unresolved"):
+            module.main()
+        assert not output.exists()
+    else:
+        module.main()
+        assert output.read_text().strip() == "skip=" + skip
+    assert module.monitor.call_args.kwargs["send"] is False
