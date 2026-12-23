@@ -32,7 +32,7 @@ def render_waivers(plan_dir):
         note = (
             f"1st ${awards['first']:,} | 2nd ${awards['second']:,} | "
             f"3rd ${awards['third']:,} | Most Points ${awards['most_points']:,}. "
-            "Bid ranges reflect weekly lineup gain. Prize odds are unmodeled."
+            "Weekly bids use lineup gain. Injury insurance is flagged separately."
         )
     html = [
         "<h2>Waiver wire by position</h2><p>"
@@ -52,6 +52,40 @@ def render_waivers(plan_dir):
 
     def number(x):
         return f"{x:.1f}" if pd.notna(x) else "Unavailable"
+
+    market = meta.get("competition", {})
+    if market.get("status") == "unavailable":
+        html.append("<p>Bid history unavailable. Showing weekly guidelines.</p>")
+        plain.append("Bid history unavailable. Showing weekly guidelines.")
+    elif market.get("status") == "ready":
+        scope = "Playoff contenders" if market["playoffs"] else "League"
+        if market["inferred"]:
+            scope += " (projected from last week's scores)"
+        lines = [scope + " | RB bidding competition"]
+        rivals = market["groups"]["RB"]
+        lines.append(
+            f"{sum(r['claims'] for r in rivals)} prior valid claims across {len(rivals)} rivals. "
+            "Estimates use past bids. Pending bids are private."
+        )
+        for rival in rivals[:4]:
+            label = rival["name"] + (" (your matchup)" if rival["opponent"] else "")
+            lines.append(
+                f"{label} | {rival['risk']} | {rival['healthy']} healthy RBs, "
+                f"{rival['injured']} flagged | ${rival['balance']} left | "
+                f"{rival['claims']} claims, high ${rival['high']} | "
+                f"priority {rival['priority']}" + (" (ahead)" if rival["ahead"] else "")
+            )
+        if market.get("rb_median") is not None:
+            lines.append(
+                f"RB bid guide uses a ${market['rb_median']:g} median across "
+                f"{market['sample_size']} paid bids at all positions by moderate/high-risk rivals. "
+                "Priority and spending limits can adjust the suggestion."
+            )
+        if "market_bid" in frame:
+            for row in frame.loc[frame.category.eq("RB") & frame.market_bid.notna()].itertuples():
+                lines.append(f"{row.player_name} ({row.team}) | Suggested ${row.market_bid:.0f} | {row.market_reason}")
+        html.extend("<p>" + escape(line) + "</p>" for line in lines)
+        plain.extend(lines)
 
     for category in meta["categories"]:
         data = frame.loc[frame.category.eq(category)]
@@ -92,7 +126,7 @@ def render_waivers(plan_dir):
             html.append("<p>" + explanation + "</p>")
             plain.append(explanation)
         html.append(
-            '<table border="1" cellpadding="6" cellspacing="0"><tr><th>Rank / player (team)</th><th>Pos / opponent</th><th>Points</th><th>Lineup gain</th><th>FAAB range</th><th>Watch</th></tr>'
+            '<table border="1" cellpadding="6" cellspacing="0"><tr><th>Rank / player (team)</th><th>Pos / opponent</th><th>Points</th><th>Lineup gain</th><th>FAAB</th><th>Watch</th></tr>'
         )
         for row in data.to_dict("records"):
             bid = (
@@ -105,6 +139,8 @@ def render_waivers(plan_dir):
                     bid = "$0"
                 elif row.get("bid_note") == "Pass on paid bid without projected lineup gain":
                     bid = "Pass"
+            if pd.notna(row.get("market_bid")):
+                bid = f"${row['market_bid']:.0f} suggested"
             rank = str(int(row["rank"])) if pd.notna(row["rank"]) else "Unranked"
             watch = str(row.get("warning")) if pd.notna(row.get("warning")) else ""
             watch = watch.replace("; recheck before kickoff", "")
