@@ -27,7 +27,7 @@ fantasy-data = "fantasyfootball.facade.data_facade:main"
 include = ["fantasyfootball*"]
 
 [tool.setuptools.package-data]
-fantasyfootball = ["data_config.json"]
+fantasyfootball = ["data_config.json", "league-prizes.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

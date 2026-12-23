@@ -1,0 +1,16 @@
+{
+  "1313253652600721408": {
+    "2026": {
+      "currency": "USD",
+      "faab_real_money": true,
+      "charge_only_successful_claims": null,
+      "faab_increases_prize_pool": null,
+      "payouts": {
+        "first": 1000,
+        "second": 500,
+        "third": 150,
+        "most_points": 150
+      }
+    }
+  }
+}

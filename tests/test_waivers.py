@@ -214,3 +214,33 @@ def test_email_has_one_defense_explanation_and_keeps_specific_flags(tmp_path):
         ]:
             assert flag in output
     assert "Unranked /" not in html
+
+def test_cash_prizes_scope_and_free_bid(tmp_path):
+    report = {
+        "league_id": "1313253652600721408",
+        "season": 2026,
+        "waiver_settings": {"waiver_type": 2, "waiver_budget": 100, "waiver_bid_min": 0},
+        "waiver_budget_used": 98,
+    }
+    policy = FaabPolicy(report)
+    assert policy.recommend(0)[:2] == (0, 0)
+    assert policy.recommend(8)[:2] == (2, 2)
+    assert policy.prizes["charge_only_successful_claims"] is None
+    assert policy.prizes["faab_increases_prize_pool"] is None
+    for other in [dict(report, season=2027), dict(report, league_id="other")]:
+        assert FaabPolicy(other).prizes == {}
+        assert FaabPolicy(other).recommend(0)[:2] == (0, 1)
+
+    report["waiver_settings"]["waiver_bid_min"] = 1
+    low, high, note = FaabPolicy(report).recommend(0)
+    assert (low, high) == (None, None)
+    pd.DataFrame([dict(category="RB", rank=1, player_name="Example", pos="RB",
+                       opp="NYJ", projected_points=8, lineup_gain=0, faab_low=low,
+                       faab_high=high, bid_note=note)]).to_csv(tmp_path / "waivers.csv", index=False)
+    (tmp_path / "waiver-report.json").write_text(json.dumps({
+        "categories": ["RB"], "prize_rules": policy.prizes, "remaining_faab": policy.remaining,
+    }), encoding="utf-8")
+    for body in render_waivers(tmp_path):
+        assert "Real-money FAAB" in body and "Remaining bid limit $2" in body
+        assert "1st $1,000 | 2nd $500 | 3rd $150 | Most Points $150" in body
+        assert "Pass" in body

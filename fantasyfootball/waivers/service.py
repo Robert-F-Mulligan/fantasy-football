@@ -2,6 +2,7 @@
 
 import json
 import math
+from importlib.resources import files
 
 import pandas as pd
 
@@ -14,6 +15,11 @@ class FaabPolicy:
     """Percent of original budget, capped by observed remaining funds; not auction prices."""
 
     def __init__(self, report):
+        rules = files("fantasyfootball").joinpath("league-prizes.json")
+        leagues = json.loads(rules.read_text(encoding="utf-8"))
+        self.prizes = leagues.get(str(report.get("league_id")), {}).get(
+            str(report.get("season")), {}
+        )
         settings = report.get("waiver_settings", {})
         self.total = settings.get("waiver_budget")
         self.used = report.get("waiver_budget_used")
@@ -38,6 +44,10 @@ class FaabPolicy:
     def recommend(self, gain, *, kicker=False, uncertain=False):
         if self.remaining is None or pd.isna(gain):
             return None, None, "Budget or roster comparison unavailable"
+        if self.prizes.get("faab_real_money") and gain <= 0:
+            if self.minimum > 0:
+                return None, None, "Pass on paid bid without projected lineup gain"
+            return 0, 0, "Zero-dollar bid only without projected lineup gain"
         low, high = (
             (0, 1)
             if gain <= 0
@@ -125,6 +135,7 @@ def write_waivers(
     metadata = {
         "status": "ready",
         "remaining_faab": policy.remaining,
+        "prize_rules": policy.prizes,
         "original_budget": policy.total,
         "as_of": args.as_of,
         "limits": "Unrostered is not a guarantee of claim eligibility. Check pending claims, drop locks and waiver deadlines in Sleeper. FAAB ranges are independent alternatives, not a combined spending plan. Weekly rankings with conditional future add/drop comparisons; no bidding-market model. Defense is unranked.",

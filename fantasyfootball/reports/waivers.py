@@ -22,6 +22,18 @@ def render_waivers(plan_dir):
         else "FAAB balance unavailable; dollar recommendations withheld."
     )
     note = "Weekly lineup gain uses your league's supported offensive scoring."
+    rules = meta.get("prize_rules") or {}
+    if rules.get("faab_real_money"):
+        awards = rules["payouts"]
+        intro = (
+            f"Real-money FAAB | Remaining bid limit ${balance}" if balance is not None
+            else "Real-money FAAB | Remaining bid limit unavailable"
+        )
+        note = (
+            f"1st ${awards['first']:,} | 2nd ${awards['second']:,} | "
+            f"3rd ${awards['third']:,} | Most Points ${awards['most_points']:,}. "
+            "Bid ranges reflect weekly lineup gain. Prize odds are unmodeled."
+        )
     html = [
         "<h2>Waiver wire by position</h2><p>"
         + escape(intro)
@@ -88,6 +100,11 @@ def render_waivers(plan_dir):
                 if pd.notna(row["faab_low"]) and pd.notna(row["faab_high"])
                 else "Unavailable"
             )
+            if rules.get("faab_real_money"):
+                if row.get("faab_high") == 0:
+                    bid = "$0"
+                elif row.get("bid_note") == "Pass on paid bid without projected lineup gain":
+                    bid = "Pass"
             rank = str(int(row["rank"])) if pd.notna(row["rank"]) else "Unranked"
             watch = str(row.get("warning")) if pd.notna(row.get("warning")) else ""
             watch = watch.replace("; recheck before kickoff", "")
