@@ -281,6 +281,12 @@ def write_waivers(
             lineup_gain=gain, faab_low=low, faab_high=high, bid_note=note, rank=None
         )
         records.append(row)
+    if getattr(args, "waiver_market", False) and policy.prizes.get("faab_real_money"):
+        from fantasyfootball.waivers.competition import apply_market
+
+        metadata["competition"] = apply_market(
+            records, policy, report, args.week, details, availability, history
+        )
     rankings = pd.DataFrame(records)
     categories = {p: [p] for p in ["QB", "RB", "WR", "TE", "K", "DEF"]}
     for slot, positions in slots.items():
@@ -302,7 +308,11 @@ def write_waivers(
         subset["category"] = category
         subset["rank"] = range(1, len(subset) + 1)
         subset.loc[subset.projected_points.isna(), "rank"] = None
-        output.append(subset.head(5))
+        shortlist = subset.head(5)
+        if category == "RB" and "market_reason" in subset:
+            insurance = subset.loc[subset.market_reason.fillna("").str.startswith("RB2 behind")]
+            shortlist = pd.concat([shortlist, insurance]).drop_duplicates("player_id")
+        output.append(shortlist)
     columns = [
         "category",
         "rank",

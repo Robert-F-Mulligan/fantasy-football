@@ -131,6 +131,7 @@ def prepare(
         allow_partial_scoring=True,
         output=destination / "plan",
         waivers=True,
+        waiver_market=report_type == "waivers",
         shadow=True,
     )
     with contextlib.redirect_stdout(io.StringIO()):
