@@ -8,6 +8,8 @@ Exclude league-owned IDs (including reserve and taxi lists), owned canonical ali
 
 Projected lineup gain compares the optimized current roster with that roster plus one candidate, respecting exact FLEX slots and kickoff locks. It assumes an open roster spot or a safe bench drop. It is not a drop recommendation or rest-of-season valuation. If a complete baseline lineup is unavailable, the gain and related dollar bid are withheld.
 
+The 2026 league's cash rules live in the packaged [prize configuration](../fantasyfootball/league-prizes.json), keyed by Sleeper league and season. Finishing prizes are $1,000, $500 and $150. Most Points is a separate $150 award. The listed awards total $1,800. The amount charged for unsuccessful claims and whether FAAB payments increase the pool remain unconfirmed. The displayed balance is a bidding limit. With no projected weekly lineup improvement the cash policy suggests $0, or a pass if the minimum is positive. The explicit kicker coverage exception below still applies. Positive-gain ranges use the existing weekly guidelines. Calculating expected prize gains would require advancement probabilities and confirmed payment rules.
+
 FAAB is a transparent spending policy, not a calibrated winning-bid estimate. For FAAB leagues with known integral original budget, used amount and minimum bid, remaining funds equal original budget minus used funds. Recheck commissioner adjustments/trades in Sleeper. Dollar ranges are percentages of the original budget, rounded outward and capped by that remaining balance:
 
 | Projected one-week lineup gain | Budget range |
